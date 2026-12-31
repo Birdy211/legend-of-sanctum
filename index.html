@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聖殿英雄傳說 (Legend of Sanctum) — zMUD 終端機冒險復刻版</title>
+    <meta name="description" content="經典文字冒險復刻版《聖殿英雄傳說》，支援四大種族、五大職業創角、六階品級裝備、動態彩虹套裝、齊天傳承絕學與本機多帳號存檔。">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 登入 / 註冊大廳 -->
+    <div id="auth-screen" class="auth-screen">
+        <div id="auth-card" class="panel-bronze auth-card">
+            <div class="auth-hero">
+                <div class="brand-crest" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L4 6V12C4 16.97 7.41 21.6 12 23C16.59 21.6 20 16.97 20 12V6L12 2Z" stroke="#fbbf24" stroke-width="1.8" fill="rgba(245,158,11,0.12)"/>
+                        <path d="M12 6V17M9 9.5H15" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="auth-kicker font-mono-zmud">LEGEND OF SANCTUM • zMUD</div>
+                <h1 class="auth-title">聖殿英雄傳說</h1>
+                <p class="auth-subtitle">經典文字冒險復刻版 • 多帳號本機存檔與存檔碼匯出入</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="tab-login" type="button" class="auth-tab active">帳號登入</button>
+                <button id="tab-register" type="button" class="auth-tab">註冊新帳 / 創角</button>
+            </div>
+
+            <div id="auth-message" class="auth-msg hidden"></div>
+
+            <form id="auth-form" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="form-grid-2">
+                    <div>
+                        <label class="field-label" for="auth-user">冒險者帳號</label>
+                        <input id="auth-user" type="text" required placeholder="輸入帳號 (例如 hero)" class="field-input">
+                    </div>
+                    <div>
+                        <label class="field-label" for="auth-pass">通行密碼</label>
+                        <input id="auth-pass" type="password" required placeholder="輸入密碼" class="field-input">
+                    </div>
+                </div>
+
+                <!-- 角色創造大廳 -->
+                <div id="register-char-wrap" class="char-create-wrap hidden">
+                    <div>
+                        <label class="field-label c-amber" for="auth-charname"><strong>角色稱號</strong></label>
+                        <input id="auth-charname" type="text" placeholder="留空則使用帳號名稱" class="field-input">
+                    </div>
+
+                    <div>
+                        <div class="cc-section-head">
+                            <span class="cc-title">1. 選擇種族 (Race)</span>
+                            <span id="cc-race-desc" class="cc-desc"></span>
+                        </div>
+                        <div id="cc-race-grid" class="cc-race-grid"></div>
+                    </div>
+
+                    <div>
+                        <div class="cc-section-head">
+                            <span class="cc-title">2. 選擇職業 (Class)</span>
+                            <span id="cc-class-desc" class="cc-desc"></span>
+                        </div>
+                        <div id="cc-class-grid" class="cc-class-grid"></div>
+                    </div>
+
+                    <div class="cc-stats-panel">
+                        <div class="cc-section-head" style="margin-bottom:0;">
+                            <div class="cc-title">
+                                3. 初始能力分配
+                                <span class="cc-pts-badge font-mono-zmud">剩餘點數：<span id="cc-free-pts">10</span></span>
+                            </div>
+                            <button id="cc-roll-btn" type="button" class="btn-sm gold">🎲 重擲能力 (Roll)</button>
+                        </div>
+
+                        <div id="cc-stats-grid" class="cc-stats-grid"></div>
+
+                        <div class="cc-prev-grid font-mono-zmud">
+                            <div class="cc-prev-cell"><div class="k">HP</div><div id="cc-prev-hp" class="v c-bred">0</div></div>
+                            <div class="cc-prev-cell"><div class="k">MP</div><div id="cc-prev-mp" class="v c-bcyan">0</div></div>
+                            <div class="cc-prev-cell"><div class="k">ATK</div><div id="cc-prev-atk" class="v c-amber">0</div></div>
+                            <div class="cc-prev-cell"><div class="k">MATK</div><div id="cc-prev-matk" class="v c-bpurple">0</div></div>
+                            <div class="cc-prev-cell"><div class="k">DEF</div><div id="cc-prev-def" class="v c-bgreen">0</div></div>
+                            <div class="cc-prev-cell"><div class="k">暴擊</div><div id="cc-prev-crit" class="v c-byellow">0%</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="auth-submit-btn" type="submit" class="btn-primary">進入聖殿世界</button>
+            </form>
+
+            <div class="import-wrap">
+                <div class="import-head">
+                    <span>存檔碼匯入 / 復原</span>
+                    <button id="btn-toggle-import" type="button" class="link-btn">展開</button>
+                </div>
+                <div id="import-box" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                    <textarea id="import-code-input" rows="2" placeholder="貼上先前匯出的存檔碼..." class="field-textarea font-mono-zmud" style="font-size:11px;"></textarea>
+                    <button id="btn-do-import" type="button" class="btn-sm gold" style="width:100%;">匯入並載入角色</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主遊戲介面 -->
+    <div id="game-root" class="game-root hidden">
+        <header class="panel-bronze game-header">
+            <div class="hdr-brand">
+                <div class="brand-crest sm" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L4 6V12C4 16.97 7.41 21.6 12 23C16.59 21.6 20 16.97 20 12V6L12 2Z" stroke="#fbbf24" stroke-width="2" fill="rgba(245,158,11,0.16)"/>
+                        <path d="M12 6.5V16.5M9 10H15" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="hdr-title">聖殿英雄傳說</div>
+                    <div class="hdr-sub font-mono-zmud">座標：<span id="hdr-coord" class="c-amber">(0, 0)</span> • <span id="hdr-room">聖殿中央水池</span></div>
+                </div>
+            </div>
+            <div class="hdr-actions">
+                <select id="theme-select" class="hdr-select" aria-label="切換終端主題">
+                    <option value="deep">史詩深邃</option>
+                    <option value="amber">聖殿琥珀</option>
+                    <option value="matrix">矩陣螢光</option>
+                </select>
+                <button id="btn-sfx" type="button" class="btn-sm gold">🔊 音效: ON</button>
+                <button id="btn-export-save" type="button" class="btn-sm gold">匯出存檔</button>
+                <button id="btn-save-now" type="button" class="btn-sm emerald">立即存檔</button>
+                <button id="btn-logout" type="button" class="btn-sm rose">登出</button>
+            </div>
+        </header>
+
+        <div class="game-grid">
+            <!-- 左側終端機與操作區 -->
+            <div class="terminal-col">
+                <div class="panel-bronze crt-overlay terminal-panel">
+                    <div class="terminal-bar font-mono-zmud">
+                        <span>📡 zMUD 終端機頻道</span>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span id="autok-badge" class="badge-combat hidden">Auto K 戰鬥中</span>
+                            <span id="combat-badge" class="badge-combat hidden">⚔️ 戰鬥中</span>
+                            <span id="safe-badge" class="badge-safe hidden">🕊️ 安全區域</span>
+                        </div>
+                    </div>
+                    <div id="mud-log" class="mud-log font-mono-zmud"></div>
+                    <div id="monster-strip" class="monster-strip hidden"></div>
+                </div>
+
+                <form id="cmd-form" class="panel-bronze cmd-form">
+                    <span class="cmd-prompt font-mono-zmud">&gt;</span>
+                    <input id="cmd-input" type="text" autocomplete="off" placeholder="輸入指令 (n/s/e/w, kill, quest, advance, talk 任務牆, talk 轉職碑, use 治療藥水, shop, help)..." class="cmd-input font-mono-zmud">
+                    <button type="submit" class="cmd-send">發送</button>
+                </form>
+
+                <div class="panel-bronze action-dock">
+                    <div class="action-row">
+                        <div class="dir-group">
+                            <button type="button" data-cmd="n" class="btn-sm gold">N ↑</button>
+                            <button type="button" data-cmd="w" class="btn-sm gold">W ←</button>
+                            <button type="button" data-cmd="s" class="btn-sm gold">S ↓</button>
+                            <button type="button" data-cmd="e" class="btn-sm gold">E →</button>
+                        </div>
+
+                        <button type="button" data-cmd="kill" class="btn-sm danger-solid">⚔️ 攻擊(kill)</button>
+                        <button id="btn-autok" type="button" class="btn-sm rose">Auto K: OFF</button>
+                        <button type="button" data-cmd="eq" class="btn-sm gold">🛡️ 配裝(eq)</button>
+                        <button id="btn-autoeq" type="button" class="btn-sm btn-autoeq-on">Auto EQ: ON</button>
+
+                        <button type="button" data-cmd="use 治療藥水" class="btn-sm rose">🧪 補血</button>
+                        <button type="button" data-cmd="use 魔力藥水" class="btn-sm sky">💧 補魔</button>
+                        <button type="button" data-cmd="quest" class="btn-sm gold">📋 任務</button>
+                        <button type="button" data-cmd="advance" class="btn-sm purple">🗿 轉職</button>
+                        <button type="button" data-cmd="score" class="btn-sm">屬性</button>
+                        <button type="button" data-cmd="look" class="btn-sm">環顧</button>
+                        <button type="button" data-cmd="rest" class="btn-sm sky">休息</button>
+                        <button type="button" data-cmd="shop" class="btn-sm gold">商店</button>
+                        <button type="button" data-cmd="home" class="btn-sm emerald">回城</button>
+                        <button type="button" data-cmd="help" class="btn-sm">說明</button>
+                    </div>
+
+                    <div id="skill-quickbar" class="skill-quickbar">
+                        <span class="c-muted" style="font-size:11px;">技能快捷欄：</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側多功能狀態欄 -->
+            <aside class="side-col">
+                <div class="panel-bronze side-tabs">
+                    <button type="button" class="side-tab active" data-side-tab="status">狀態</button>
+                    <button type="button" class="side-tab" data-side-tab="quests">任務<span id="quest-tab-dot" class="tab-dot hidden"></span></button>
+                    <button type="button" class="side-tab" data-side-tab="gear">裝備</button>
+                    <button type="button" class="side-tab" data-side-tab="skills">技能</button>
+                    <button type="button" class="side-tab" data-side-tab="map">地圖</button>
+                </div>
+
+                <!-- Tab 1: 狀態 -->
+                <div id="panel-status" class="panel-bronze side-panel">
+                    <div class="char-head">
+                        <div>
+                            <div id="ui-title-badge" class="title-badge">🏅 見習冒險者</div>
+                            <div id="ui-name" class="char-name">冒險者</div>
+                            <div id="ui-race-class" class="c-amber" style="font-size:12px;font-weight:600;">人類 • 戰士</div>
+                            <div class="char-meta font-mono-zmud">Lv.<span id="ui-lv" class="c-amber" style="font-weight:700;">1</span> • 金幣 <span id="ui-gold" class="c-byellow" style="font-weight:700;">150</span></div>
+                        </div>
+                        <div class="char-meta font-mono-zmud" style="text-align:right;">
+                            <div>暴擊率 <span id="ui-crit" class="c-bred" style="font-weight:700;">5%</span></div>
+                            <div>擊殺數 <span id="ui-kills" class="c-bgreen" style="font-weight:700;">0</span></div>
+                            <div>聲望值 <span id="ui-rep" class="c-bpurple" style="font-weight:700;">0</span></div>
+                            <div id="ui-stat-pts-row" class="hidden c-byellow" style="margin-top:2px;">可配點：<span id="ui-stat-pts">0</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bar-group font-mono-zmud">
+                        <div>
+                            <div class="bar-label"><span class="c-bred">HP</span><span id="ui-hp-text">120 / 120</span></div>
+                            <div class="bar-track"><div id="ui-hp-bar" class="bar-fill hp" style="width:100%;"></div></div>
+                        </div>
+                        <div>
+                            <div class="bar-label"><span class="c-bcyan">MP</span><span id="ui-mp-text">60 / 60</span></div>
+                            <div class="bar-track"><div id="ui-mp-bar" class="bar-fill mp" style="width:100%;"></div></div>
+                        </div>
+                        <div>
+                            <div class="bar-label"><span class="c-byellow">EXP</span><span id="ui-exp-text">0 / 100</span></div>
+                            <div class="bar-track"><div id="ui-exp-bar" class="bar-fill exp" style="width:0%;"></div></div>
+                        </div>
+                        <div>
+                            <div class="bar-label"><span class="c-bpurple" id="ui-rep-bar-label">聲望 → 下一轉職</span><span id="ui-rep-text">0 / 5,000</span></div>
+                            <div class="bar-track"><div id="ui-rep-bar" class="bar-fill rep" style="width:0%;"></div></div>
+                        </div>
+                    </div>
+
+                    <div id="ui-stats-5" class="stats-5 font-mono-zmud"></div>
+
+                    <div class="stats-3 font-mono-zmud">
+                        <div class="stat-tile-lg"><div class="k">ATK</div><div id="ui-atk" class="v c-amber">0</div></div>
+                        <div class="stat-tile-lg"><div class="k">MATK</div><div id="ui-matk" class="v c-bpurple">0</div></div>
+                        <div class="stat-tile-lg"><div class="k">DEF</div><div id="ui-def" class="v c-bcyan">0</div></div>
+                    </div>
+
+                    <div id="ui-buff-row" class="hidden" style="font-size:11px;"></div>
+                    <div id="ui-set-bonuses" class="set-box hidden"></div>
+
+                    <div style="display:flex;flex-direction:column;gap:6px;padding-top:4px;border-top:1px solid var(--border-subtle);">
+                        <div class="section-subhead">
+                            <span>🐒 齊天傳承絕學</span>
+                            <span class="c-dim font-mono-zmud" style="font-size:10px;">(0,0) 孫悟空</span>
+                        </div>
+                        <div id="ui-legacy-skills" style="display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: 任務與轉職 -->
+                <div id="panel-quests" class="panel-bronze side-panel hidden">
+                    <div class="section-subhead">
+                        <span>🗿 轉職碑</span>
+                        <span class="c-dim font-mono-zmud" style="font-size:10px;">(-1,1) 轉職聖碑</span>
+                    </div>
+                    <div id="ui-adv-card" class="adv-card"></div>
+
+                    <div class="section-subhead" style="padding-top:4px;border-top:1px solid var(--border-subtle);">
+                        <span>📜 進行中任務 (<span id="ui-active-quest-count">0</span>/3)</span>
+                        <span class="c-dim font-mono-zmud" style="font-size:10px;">已完成 <span id="ui-completed-quest-count">0</span></span>
+                    </div>
+                    <div id="ui-active-quests" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+                    <div class="section-subhead" style="padding-top:4px;border-top:1px solid var(--border-subtle);">
+                        <span>📋 任務牆懸賞 (1,1)</span>
+                        <button type="button" data-cmd="quest refresh" class="btn-sm gold" style="padding:3px 8px;font-size:11px;">刷新懸賞</button>
+                    </div>
+                    <div id="ui-quest-board" class="list-scroll" style="max-height:240px;"></div>
+                </div>
+
+                <!-- Tab 3: 裝備背包 -->
+                <div id="panel-gear" class="panel-bronze side-panel hidden">
+                    <div class="section-subhead">
+                        <span>🛡️ 當前穿戴</span>
+                        <button type="button" data-cmd="eq best" class="btn-sm emerald" style="padding:3px 8px;font-size:11px;">一鍵最佳</button>
+                    </div>
+                    <div id="ui-equipped-slots" style="display:flex;flex-direction:column;gap:5px;"></div>
+
+                    <div class="section-subhead" style="padding-top:6px;border-top:1px solid var(--border-subtle);">
+                        <span>🎒 背包 (<span id="ui-inv-count">0</span>)</span>
+                        <button type="button" data-cmd="sell all" class="btn-sm gold" style="padding:3px 8px;font-size:11px;">賣出全部裝備</button>
+                    </div>
+                    <div id="ui-inventory-list" class="list-scroll"></div>
+                </div>
+
+                <!-- Tab 4: 技能 -->
+                <div id="panel-skills" class="panel-bronze side-panel hidden">
+                    <div class="section-subhead">
+                        <span>📘 已習得技能 (<span id="ui-skill-count">0</span>)</span>
+                        <button type="button" data-cmd="learn" class="btn-sm sky" style="padding:3px 8px;font-size:11px;">測試領悟</button>
+                    </div>
+                    <div id="ui-skills-list" class="list-scroll" style="max-height:420px;"></div>
+                </div>
+
+                <!-- Tab 5: 地圖 -->
+                <div id="panel-map" class="panel-bronze side-panel hidden">
+                    <div class="section-subhead">
+                        <span>🧭 區域雷達 (9×9)</span>
+                        <span id="ui-map-zone" class="c-muted font-mono-zmud" style="font-size:10px;">安全地帶</span>
+                    </div>
+                    <div id="ui-minimap" class="minimap-grid"></div>
+                    <div class="char-meta" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+                        <span>🟡 當前位置</span>
+                        <span>🟠 地標</span>
+                        <span>🟢 森林</span>
+                        <span>🔴 深淵</span>
+                    </div>
+                    <div class="section-subhead" style="padding-top:6px;border-top:1px solid var(--border-subtle);">
+                        <span>🏛️ 聖殿主要地標</span>
+                    </div>
+                    <div id="ui-landmarks" class="landmark-list"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- 匯出存檔模態框 -->
+    <div id="modal-export" class="modal-backdrop hidden">
+        <div class="panel-bronze modal-card">
+            <h3 style="margin:0;font-size:15px;color:#fde68a;">📦 存檔碼匯出</h3>
+            <p style="margin:0;font-size:12px;color:var(--text-muted);">請複製並保存下方存檔碼，隨時可於登入畫面匯入還原角色進度。</p>
+            <textarea id="export-code-output" rows="4" readonly class="field-textarea font-mono-zmud" style="font-size:11px;color:#6ee7b7;"></textarea>
+            <div class="modal-actions">
+                <button id="btn-copy-export" type="button" class="btn-sm gold">複製存檔碼</button>
+                <button id="btn-close-export" type="button" class="btn-sm">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
